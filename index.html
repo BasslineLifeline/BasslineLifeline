@@ -967,6 +967,91 @@
     .reveal { opacity: 1; transform: none; }
     html { scroll-behavior: auto; }
   }
+  /* ===== Community Photo Carousel ===== */
+.community-photo {
+  padding: 4.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.photo-carousel {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(28, 27, 34, 0.08);
+}
+.carousel-track {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+.carousel-slide {
+  min-width: 100%;
+  margin: 0;
+}
+.carousel-slide img {
+  width: 100%;
+  max-height: 560px;
+  object-fit: cover;
+  display: block;
+}
+.photo-caption {
+  padding: 1.1rem 1.4rem;
+  font-size: 0.9rem;
+  color: var(--white-dim);
+  line-height: 1.5;
+  border-top: 1px solid var(--line);
+}
+.photo-caption strong {
+  color: var(--white);
+}
+.carousel-btn {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  background: rgba(28, 27, 34, 0.72);
+  color: #fff;
+  border: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+  z-index: 5;
+}
+.carousel-btn:hover {
+  background: var(--orange);
+  transform: translateY(-50%) scale(1.06);
+}
+.carousel-btn.prev { left: 12px; }
+.carousel-btn.next { right: 12px; }
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 0 1rem;
+}
+.carousel-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(28, 27, 34, 0.2);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.carousel-dot.active {
+  background: var(--orange);
+  transform: scale(1.2);
+}
 </style>
 </head>
 <body>
@@ -1038,7 +1123,42 @@
       </div>
     </div>
   </section>
+<!-- COMMUNITY PHOTO CAROUSEL -->
+  <section class="community-photo reveal" id="community">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-tag mono">// IN THE CROWD</span>
+        <h2>Outreach in action</h2>
+      </div>
+      <div class="photo-carousel" id="photoCarousel">
+        <div class="carousel-track" id="carouselTrack">
 
+          <!-- Photo 1 -->
+          <figure class="carousel-slide">
+            <img src="IMG_1828.jpeg" alt="Bassline Lifeline harm reduction booth and team">
+            <figcaption class="photo-caption">
+              <strong>Archive outreach photo.</strong> Since this photo was taken, we’ve updated our packaging standard—all Narcan units are now distributed completely sealed and unopened.
+            </figcaption>
+          </figure>
+
+          <!-- Photo 2 -->
+          <figure class="carousel-slide">
+            <img src="87E6D9EC-A0BE-42E8-8C3E-115118EBD8F6.jpeg" alt="Bassline Lifeline outreach setup">
+            <figcaption class="photo-caption">
+              <strong>On-site harm reduction outreach.</strong> Free Narcan, fentanyl test strips, earplugs, and water at Texas shows and festivals.
+            </figcaption>
+          </figure>
+
+          <!-- After Lights All Night, copy and paste another <figure class="carousel-slide"> block right here -->
+
+        </div>
+
+        <button class="carousel-btn prev" id="prevSlide" aria-label="Previous photo">&#8249;</button>
+        <button class="carousel-btn next" id="nextSlide" aria-label="Next photo">&#8250;</button>
+        <div class="carousel-dots" id="carouselDots"></div>
+      </div>
+    </div>
+  </section>
   <section class="mission reveal" id="mission">
     <div class="wrap">
       <div class="section-head">
@@ -1675,6 +1795,35 @@ document.querySelectorAll(".faq-q").forEach(function(btn){
   presets.forEach(function(btn){
     btn.addEventListener("click", function(){ update(btn.dataset.val); });
   });
+})();
+  // Photo Carousel
+(function(){
+  var track = document.getElementById("carouselTrack");
+  if(!track) return;
+  var slides = track.querySelectorAll(".carousel-slide");
+  var dotsWrap = document.getElementById("carouselDots");
+  var prevBtn = document.getElementById("prevSlide");
+  var nextBtn = document.getElementById("nextSlide");
+  var index = 0;
+
+  slides.forEach(function(_, i){
+    var dot = document.createElement("button");
+    dot.className = "carousel-dot" + (i === 0 ? " active" : "");
+    dot.setAttribute("aria-label", "Go to photo " + (i + 1));
+    dot.onclick = function(){ goTo(i); };
+    dotsWrap.appendChild(dot);
+  });
+
+  function goTo(i) {
+    index = (i + slides.length) % slides.length;
+    track.style.transform = "translateX(-" + (index * 100) + "%)";
+    Array.from(dotsWrap.children).forEach(function(d, di){
+      d.classList.toggle("active", di === index);
+    });
+  }
+
+  prevBtn.onclick = function(){ goTo(index - 1); };
+  nextBtn.onclick = function(){ goTo(index + 1); };
 })();
 </script>
 </body>
